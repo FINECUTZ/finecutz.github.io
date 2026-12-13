@@ -174,19 +174,12 @@ footer a:hover{color:var(--ink)}
 body{background:var(--bg)}
 #reels{background:color-mix(in srgb,var(--bg2) 70%,transparent)!important}
 
-/* ---------- film strips with real frames in the side gutters ---------- */
-.strip{position:fixed;top:-20vh;height:140vh;width:170px;z-index:-1;pointer-events:none;background:#0b0d12;padding:0 22px;box-shadow:0 30px 80px rgba(0,58,232,.25);display:none}
-.strip:before,.strip:after{content:"";position:absolute;top:0;bottom:0;width:10px;background:repeating-linear-gradient(to bottom,transparent 0 10px,rgba(255,255,255,.85) 10px 22px,transparent 22px 32px);opacity:.55}
-.strip:before{left:6px}.strip:after{right:6px}
-.strip .reel{display:flex;flex-direction:column;gap:14px;animation:roll 90s linear infinite}
-.strip.r .reel{animation-direction:reverse;animation-duration:110s}
-.strip img{display:block;width:126px;height:190px;object-fit:cover;border-radius:4px;filter:saturate(.85) contrast(1.05)}
-.strip.l{left:calc((100vw - 1180px)/4 - 85px);transform:rotate(-5deg)}
-.strip.r{right:calc((100vw - 1180px)/4 - 85px);transform:rotate(5deg)}
-@keyframes roll{to{transform:translateY(-50%)}}
-@media (min-width:1560px){.strip{display:block}}
-.bgfx .glow{opacity:.45!important}
-.bgfx .grid{background-image:radial-gradient(rgba(18,104,255,.35) 1px,transparent 1.3px)}
+/* ---------- background wordmark that moves with scroll ---------- */
+.wm{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;justify-content:space-around}
+.wm div{white-space:nowrap;font-weight:900;font-size:17vw;letter-spacing:-.05em;line-height:.9;color:transparent;-webkit-text-stroke:1.5px rgba(18,104,255,.10);will-change:transform}
+.wm div:nth-child(2){-webkit-text-stroke:0;color:rgba(18,104,255,.045)}
+:root[data-theme=dark] .wm div{-webkit-text-stroke-color:rgba(120,160,255,.10)}
+:root[data-theme=dark] .wm div:nth-child(2){color:rgba(120,160,255,.05)}
 </style>
 <script>try{const t=localStorage.getItem("fc-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -194,8 +187,8 @@ body{background:var(--bg)}
 
 <div class="bgfx" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="grid"></div><div class="grain"></div></div>
 
-<div class="strip l" aria-hidden="true"><div class="reel"><img src="media/reel1.jpg" alt="" loading="lazy"><img src="media/lf_alec.jpg" alt="" loading="lazy"><img src="media/reel3.jpg" alt="" loading="lazy"><img src="media/showreel2.jpg" alt="" loading="lazy"><img src="media/lf_remy.jpg" alt="" loading="lazy"><img src="media/reel5.jpg" alt="" loading="lazy"><img src="media/lf_manager.jpg" alt="" loading="lazy"><img src="media/reel1.jpg" alt="" loading="lazy"><img src="media/lf_alec.jpg" alt="" loading="lazy"><img src="media/reel3.jpg" alt="" loading="lazy"><img src="media/showreel2.jpg" alt="" loading="lazy"><img src="media/lf_remy.jpg" alt="" loading="lazy"><img src="media/reel5.jpg" alt="" loading="lazy"><img src="media/lf_manager.jpg" alt="" loading="lazy"></div></div>
-<div class="strip r" aria-hidden="true"><div class="reel"><img src="media/lf_newagent.jpg" alt="" loading="lazy"><img src="media/reel2.jpg" alt="" loading="lazy"><img src="media/lf_remy.jpg" alt="" loading="lazy"><img src="media/reel4.jpg" alt="" loading="lazy"><img src="media/lf_alec.jpg" alt="" loading="lazy"><img src="media/reel6.jpg" alt="" loading="lazy"><img src="media/showreel2.jpg" alt="" loading="lazy"><img src="media/lf_newagent.jpg" alt="" loading="lazy"><img src="media/reel2.jpg" alt="" loading="lazy"><img src="media/lf_remy.jpg" alt="" loading="lazy"><img src="media/reel4.jpg" alt="" loading="lazy"><img src="media/lf_alec.jpg" alt="" loading="lazy"><img src="media/reel6.jpg" alt="" loading="lazy"><img src="media/showreel2.jpg" alt="" loading="lazy"></div></div>
+
+<div class="wm" aria-hidden="true"><div>FINECUTZ. FINECUTZ. FINECUTZ.</div><div>FINECUTZ. FINECUTZ. FINECUTZ.</div><div>FINECUTZ. FINECUTZ. FINECUTZ.</div></div>
 
 <div id="intro" aria-hidden="true">
   <div class="inner">
@@ -365,6 +358,8 @@ go(0,true);
 document.getElementById("spin").onclick=()=>go((cur+1+Math.floor(Math.random()*5))%6);
 let auto=setInterval(()=>go((cur+1)%6),7000);
 ["pointerdown","mouseenter"].forEach(ev=>document.getElementById("stage").addEventListener(ev,()=>clearInterval(auto)));
+// ---------- background wordmark follows the scroll ----------
+(function(){const rows=[...document.querySelectorAll(".wm div")];let t=0;const f=()=>{const y=scrollY;rows.forEach((r,i)=>{r.style.transform=i%2?`translateX(${-90+y*0.012}vw)`:`translateX(${-10-y*0.012}vw)`});t=0};addEventListener("scroll",()=>{if(!t){t=1;requestAnimationFrame(f)}},{passive:true});f()})();
 // ---------- reveal on scroll ----------
 const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.15});
 document.querySelectorAll(".rise").forEach(el=>io.observe(el));
